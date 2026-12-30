@@ -1,0 +1,32 @@
+# Private local notes & tracking
+docs/local/
+docs/dev/CURRENT_STATE.md
+
+# Dependencies & package manager artifacts
+node_modules/
+.pnpm-store/
+
+# Build & framework outputs
+dist/
+build/
+.output/
+.wxt/
+.wrangler/
+*.tsbuildinfo
+
+# Test & coverage artifacts
+coverage/
+playwright-report/
+test-results/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
