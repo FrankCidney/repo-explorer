@@ -1,0 +1,48 @@
+name: Research or decision
+description: Frame an open technical or product decision (for interactive planning, not unattended auto-coding).
+title: "[Decision]: "
+labels:
+  - "type:research"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for open architectural or product choices that need a clear decision before creating implementation issues.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Question or decision needed
+      description: State the specific decision this work must produce.
+      placeholder: What must be decided, and what does it unblock?
+    validations:
+      required: true
+
+  - type: textarea
+    id: context_constraints
+    attributes:
+      label: Context & constraints
+      description: Summarize technical, product, budget, or performance constraints.
+      placeholder: Key constraints bounding the options.
+    validations:
+      required: true
+
+  - type: textarea
+    id: options
+    attributes:
+      label: Options considered
+      description: List credible alternatives and their trade-offs.
+      placeholder: |
+        1. Option A — summary & trade-offs
+        2. Option B — summary & trade-offs
+    validations:
+      required: true
+
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation & expected artifact
+      description: State the preferred option (or "Open") and the durable output (e.g., ADR, doc update, follow-up issues).
+      placeholder: Preferred direction and expected repo artifact.
+    validations:
+      required: true

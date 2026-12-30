@@ -1,0 +1,72 @@
+name: Implementation task
+description: Bounded, 1-issue-1-PR implementation task ready for human or autonomous agent execution.
+title: "[Task]: "
+labels:
+  - "type:feature"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep each issue small, self-contained, and scoped to **one PR**. Do not include secrets, tokens, or private credentials.
+
+  - type: textarea
+    id: why_it_matters
+    attributes:
+      label: Goal & why it matters
+      description: Briefly explain the user, product, or engineering outcome this task enables.
+      placeholder: What problem does this solve and how does it fit into the project?
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Description & scope
+      description: Specify exact behavior, inputs/outputs, contracts, or affected modules.
+      placeholder: Describe the concrete behavior and file/module boundaries.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance criteria
+      description: List observable, independently verifiable completion checkboxes.
+      placeholder: |
+        - [ ] The intended behavior is implemented cleanly.
+        - [ ] Edge cases and error paths are handled and tested.
+        - [ ] Relevant docs/types/contracts are updated.
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: Write "Blocked by #<N>" ONLY for hard prerequisites that must land on main first. Otherwise write "None".
+      placeholder: |
+        Blocked by: None
+        Related: None
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification & proof of work
+      description: State the exact automated checks and concrete runtime/test evidence required before merging.
+      placeholder: |
+        - Run the repo's `verify` command (zero errors/warnings).
+        - Include unit/integration tests covering happy path + failure cases.
+        - Runtime proof: (e.g., CLI output, API response, or UI check).
+    validations:
+      required: true
+
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: Explicitly list tempting extras that must NOT be built in this PR (prevents scope creep).
+      placeholder: None
+    validations:
+      required: true

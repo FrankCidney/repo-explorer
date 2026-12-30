@@ -1,0 +1,71 @@
+name: Bug report
+description: Report reproducible incorrect behavior with clear regression test expectations.
+title: "[Bug]: "
+labels:
+  - "type:bug"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before pasting logs, screenshots, or request data, redact any secrets, tokens, or personal information.
+
+  - type: textarea
+    id: observed_behavior
+    attributes:
+      label: Observed behavior
+      description: Describe what happened, including the visible error or incorrect result.
+      placeholder: What did you observe?
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Expected behavior
+      description: Describe what should have happened instead.
+      placeholder: What result did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction_steps
+    attributes:
+      label: Reproduction steps
+      description: Provide the smallest reliable sequence that reproduces the bug.
+      placeholder: |
+        1. Start from ...
+        2. Run or open ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Environment, logs, or screenshots
+      description: Include OS/runtime/commit SHA and any redacted logs, or write "Not available".
+      placeholder: Paste redacted output or environment details.
+    validations:
+      required: true
+
+  - type: textarea
+    id: regression_evidence
+    attributes:
+      label: Regression test & verification
+      description: Describe the automated test that fails before the fix and passes after.
+      placeholder: |
+        - Add a regression test reproducing the bug.
+        - Pass the repo's `verify` command.
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: List any hard blockers ("Blocked by #<N>") or related issues, or write "None".
+      placeholder: |
+        Blocked by: None
+        Related: None
+    validations:
+      required: true
