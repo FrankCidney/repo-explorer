@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PullRequestReview",
+  "description": "Structured PR review output emitted by agy --json-schema for deterministic validation and GitHub posting.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "summary_markdown",
+    "commendations",
+    "inline_comments",
+    "general_comments",
+    "architectural_notes",
+    "needs_human_verification",
+    "resolved_previous_issues"
+  ],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["APPROVE", "REQUEST_CHANGES"],
+      "description": "Strictly binary GitHub review event (APPROVE or REQUEST_CHANGES). Deterministic wrappers enforce REQUEST_CHANGES if any required check failed, any Critical/Major finding has confidence >= 80, or any prior blocking issue is unresolved; otherwise APPROVE."
+    },
+    "summary_markdown": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concise top-level general comment summarizing what the PR does, author intent alignment, and overall review outcome in a natural developer voice."
+    },
+    "commendations": {
+      "type": "array",
+      "description": "Brief, genuine praise highlighting clean design, thorough tests, or strong hygiene (rendered in the top-level general comment).",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "inline_comments": {
+      "type": "array",
+      "description": "Detailed, actionable line-anchored comments placed only where appropriate (never forced). Line numbers must refer to the RIGHT (new file) side of the PR diff.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "line", "side", "severity", "confidence", "body"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Repository-relative path of the modified file."
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based line number in the new version of the file (must fall within a diff hunk; out-of-hunk lines are automatically downgraded to the top-level body)."
+          },
+          "side": {
+            "type": "string",
+            "enum": ["RIGHT"],
+            "description": "Diff side for GitHub PR review API."
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["Critical", "Major", "Suggestion", "Question"],
+            "description": "Critical and Major are blocking; Suggestion and Question are non-blocking."
+          },
+          "confidence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Honest confidence score after self-disproving pass. >= 80 is authoritative (Critical/Major blocks), 60-79 is posted non-blocking as Worth Double-Checking, and < 60 is dropped."
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Natural, collegial developer feedback explaining the observation, concrete failure consequence, and actionable fix (with code snippet if helpful). No robotic Situation:/Impact: labels."
+          }
+        }
+      }
+    },
+    "general_comments": {
+      "type": "array",
+      "description": "Cross-cutting or multi-file findings that do not map cleanly to a single diff line (rendered in the top-level general comment).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "confidence", "title", "body"],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": ["Critical", "Major", "Suggestion", "Question"]
+          },
+          "confidence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "architectural_notes": {
+      "type": "array",
+      "description": "Non-blocking Two-Bucket architectural observations and recommended follow-up issues when a broader root-cause refactor lies outside the PR's scope.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "rationale", "suggested_followup"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "suggested_followup": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "needs_human_verification": {
+      "type": "array",
+      "description": "Explicit list of technical runtime checks that could not be verified offline (e.g., visual browser rendering, live third-party integrations, production DB plans).",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "resolved_previous_issues": {
+      "type": "array",
+      "description": "Used on incremental re-reviews to track resolution status of prior Critical/Major comments. Leave empty on first-pass reviews.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["issue_summary", "status", "note"],
+        "properties": {
+          "issue_summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": ["resolved", "partially_resolved", "unresolved"]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "install": "if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; elif [ -f package.json ]; then pnpm install; else echo 'Waiting for Issue #1 scaffold'; fi",
+  "terminals": []
+}
