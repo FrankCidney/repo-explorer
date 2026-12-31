@@ -57,6 +57,10 @@
 ---
 
 ## 4. Git, Branching & Commit Guidelines
+- **Branch Hierarchy & Merge Strategy**:
+  - `main`: Release-only branch containing end-to-end verified, tagged releases (`v0.1.0`, `v0.2.0`, `v1.0.0`).
+  - `develop`: Active integration branch. All feature, fix, and chore PRs target `develop`.
+  - **Regular Merge Commits (`--merge`)**: Merge PRs into `develop` (and `develop` into `main` on release) using standard merge commits—preserving full logical commit history while still enabling single-command PR rollbacks (`git revert -m 1 <merge-sha>`). Never squash-merge `develop` into `main`.
 - **1 Branch / 1 PR per Issue**: Use clear branch names (`feat/issue-<id>-<short-slug>`, `fix/issue-<id>-<short-slug>`, `chore/issue-<id>-<short-slug>`).
 - **Conventional Commits**: `<type>(<scope>): <imperative summary>` (`feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `chore`).
 - **Self-Contained Commit Messages**: Describe the concrete code/behavior change in plain domain terms so `git log` makes sense months later. Never reference ephemeral planning docs, step numbers, or prompt phases.

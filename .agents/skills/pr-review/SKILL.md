@@ -32,7 +32,7 @@ Detect how you were invoked before gathering context:
    * No pre-fetched context directory is supplied (e.g., *"review PR #12"* or *"self-review my branch against main"*).
    * Gather context yourself:
      * For a GitHub PR: inspect metadata (`gh pr view <N> --json number,title,author,baseRefName,headRefName,headRefOid,body,files,commits`), diff (`gh pr diff <N>`), and any linked issue (`gh issue view <ID>`).
-     * For a local branch self-review: inspect `git diff main...HEAD` and `git status`.
+     * For a local branch self-review: inspect `git diff develop...HEAD` and `git status`.
      * Run the repo's verification command (check `AGENTS.md`), unless already run.
    * Present a plain-English summary + drafted inline comments to the user and **wait for explicit approval** before posting anything to GitHub.
 
