@@ -283,11 +283,24 @@ Designed for the **Inverted Trust Pyramid** in [`docs/dev/AUTOPILOT_PLANNING_GUI
 
 ---
 
-## 7. Phased 1-Issue-1-PR Roadmap (23 Focused Issues)
+## 7. Release-Organized 1-Issue-1-PR Roadmap (3 Releases, 23 Planned Issues)
 
-Every issue below is tightly scoped to **1 focused PR (~2–6 logical files)**, with clear acceptance criteria and a shallow dependency graph. Full autopilot-ready issue descriptions (matching `.github/ISSUE_TEMPLATE/implementation.yml`) and GitHub label definitions live in [`docs/dev/ISSUES_BACKLOG.md`](./ISSUES_BACKLOG.md).
+Every issue below is tightly scoped to **1 focused PR (~2–6 logical files)**, with clear acceptance criteria and a shallow dependency graph. Full autopilot-ready issue descriptions (matching `.github/ISSUE_TEMPLATE/implementation.yml`), GitHub labels, and milestone creation commands live in [`docs/dev/ISSUES_BACKLOG.md`](./ISSUES_BACKLOG.md).
 
-### Phase 1 — Foundation & Core Repo Context Engine
+The roadmap is organized into **3 GitHub Milestones (`v0.1.0`, `v0.2.0`, `v1.0.0`)**. Each milestone follows the same cycle:
+1. **Autopilot wave on `develop`:** The runner works through all `agent:ready` issues in the active milestone until none remain open, then pauses and alerts you.
+2. **Human end-to-end verification:** Test `develop` like a real user (load unpacked in Chrome, verify real GitHub repos / live flows).
+3. **Milestone fix-issue buffer (expected!):** Any bugs, UX rough edges, or edge cases uncovered during testing are filed as new `type:bug` / `type:chore` issues **assigned to the same active milestone** (e.g., `v0.1.0`) with `agent:ready`. The autopilot (or you interactively) implements, verifies, reviews, and merges those fixes into `develop`—repeat until the release feels solid.
+4. **Cut the release:** Merge `develop` → `main` via a **regular merge commit** (`--merge`, never squashed), create an annotated tag (`v0.1.0`), publish the GitHub Release, close the milestone, and advance the runner to the next milestone.
+
+---
+
+### Release 1 — Milestone `v0.1.0`: Usable Local-First MVP (`#1`–`#13`)
+*Delivers a complete, usable Chrome MV3 Side Panel extension with 4-tab AI breakdown, interactive Mermaid diagrams, verified clickable GitHub links, 1-click Copy Packaged Repo Prompt, Dexie IndexedDB caching, Guided Settings (BYOK + PAT + Search connection test), and provider-agnostic search adapters.*
+
+*(Note: Issue `#13` is included in `v0.1.0` because `#12` Guided Settings depends on `#13` for the live Web Search "Test Connection" check.)*
+
+#### Stage 1A — Foundation & Core Repo Context Engine (`phase:1-foundation`)
 | # | Issue Title | Areas | Blocked By | Auto-Merge? |
 |---|---|---|---|---|
 | **1** | Foundation scaffold, strict tooling, fixture repo & `verify` command | `area:devops` `area:qa` | None | No |
@@ -296,36 +309,59 @@ Every issue below is tightly scoped to **1 focused PR (~2–6 logical files)**, 
 | **4** | Active GitHub tab context tracker (`background` + `content` scripts) | `area:extension` | #2 | Yes |
 | **5** | Deterministic repo context engine & prompt packager (`packages/shared`) | `area:shared` `area:ai` | #2 | Yes |
 
-### Phase 2 — AI Providers, Repo Analysis & Core Side Panel *(Usable Local Extension Milestone!)*
+#### Stage 1B — AI Providers, 2-Pass Analysis & Core Side Panel (`phase:2-core` + `#13`)
 | # | Issue Title | Areas | Blocked By | Auto-Merge? |
 |---|---|---|---|---|
 | **6** | Provider-agnostic LLM adapters: Gemini & OpenAI-compatible | `area:ai` `area:shared` | #2 | Yes |
-| **7** | 2-pass repo analysis orchestrator, path verifier & Mermaid validator | `area:ai` `area:shared` | #5, #6 | No |
+| **7** | 2-pass repo analysis orchestrator, path verifier & Mermaid validator | `area:ai` `area:shared` | #5, #6 | Yes |
 | **8** | Local persistence (Dexie IndexedDB) & extension settings store | `area:extension` | #2 | Yes |
-| **9** | Side panel shell, repo header, rate-limit status & analysis runner state | `area:ui` `area:extension` | #3, #4, #7, #8 | No |
-| **10** | 4 analysis views, verified clickable file links & interactive Mermaid viewer | `area:ui` | #9 | No |
+| **9** | Side panel shell, repo header, rate-limit status & analysis runner state | `area:ui` `area:extension` | #3, #4, #7, #8 | Yes |
+| **10** | 4 analysis views, verified clickable file links & interactive Mermaid viewer | `area:ui` | #9 | Yes |
 | **11** | Side panel UI: 1-click "Copy Packaged Repo Prompt" view | `area:ui` | #5, #9 | Yes |
-| **12** | Side panel UI: Guided Settings, live "Test Connection" & onboarding card | `area:ui` `area:extension` | #3, #6, #8, #9, #13 | No |
+| **13** | Provider-agnostic web search adapters (Brave & Tavily) | `area:ai` `area:shared` | #2 | Yes |
+| **12** | Side panel UI: Guided Settings, live "Test Connection" & onboarding card | `area:ui` `area:extension` | #3, #6, #8, #9, #13 | Yes |
 
-### Phase 3 — Natural Tool-Calling AI Chat & Web Search
+* **`v0.1.0` Release Gate & Fix Buffer:** Run `pnpm run verify`, load unpacked extension in Chrome against 2–3 real GitHub repos, test Analysis tabs + Mermaid + Copy Prompt + Settings/PAT/BYOK. File any bugs found as new issues in milestone `v0.1.0`, let autopilot/human resolve them on `develop`, then cut `v0.1.0` on `main`.
+
+---
+
+### Release 2 — Milestone `v0.2.0`: Grounded Chat & Local Library (`#14`–`#16`)
+*Delivers natural, grounded multi-step tool-calling side-panel chat (`read_file`, `list_dir`, `search_code`, optional `web_search`), live active-tab context, multi-thread management, and instant offline full-text library search.*
+
 | # | Issue Title | Areas | Blocked By | Auto-Merge? |
 |---|---|---|---|---|
-| **13** | Provider-agnostic web search adapters (Brave & Tavily) | `area:ai` `area:shared` | #2 | Yes |
-| **14** | Grounded multi-step chat agent engine (bounded tools + tab context) | `area:ai` `area:shared` | #6, #13 | No |
-| **15** | Side panel UI: natural AI chat view (streaming, tool steps, inline callouts) | `area:ui` | #9, #10, #14 | No |
+| **14** | Grounded multi-step chat agent engine (bounded tools + tab context) | `area:ai` `area:shared` | #6, #13 | Yes |
+| **15** | Side panel UI: natural AI chat view (streaming, tool steps, inline callouts) | `area:ui` | #9, #10, #14 | Yes |
 | **16** | Side panel UI: chat thread management & instant local library search | `area:ui` `area:extension` | #8, #15 | Yes |
 
-### Phase 4 — Cloud Backend, Zero-Knowledge E2EE Sync & Built-In Default Quotas
+* **`v0.2.0` Release Gate & Fix Buffer:** Run `pnpm run verify`, test live streaming chat, tool calls, "Explain current file", Stop/Edit-and-Retry, thread switching, and library search in Chrome. File any bugs found as new issues in milestone `v0.2.0`, resolve on `develop`, then cut `v0.2.0` on `main`.
+
+---
+
+### Release 3 — Milestone `v1.0.0`: Cloud E2EE Sync, Free-Tier Proxy & Launch Polish (`#17`–`#23`)
+*Delivers opt-in GitHub OAuth (`read:user`), zero-knowledge E2EE cross-machine sync (`PBKDF2` + `AES-256-GCM`), Hono + D1 managed free-tier proxy with hard daily/monthly quotas, Playwright MV3 smoke suite, keyboard shortcuts, and public open-source & self-hosting docs.*
+
+#### Stage 3A — Cloud Backend, E2EE Sync & Managed Quotas (`phase:4-cloud`)
 | # | Issue Title | Areas | Blocked By | Auto-Merge? |
 |---|---|---|---|---|
 | **17** | Client-side E2EE Web Crypto module (`PBKDF2` + `AES-256-GCM`) | `area:shared` `area:security` | #2 | No |
 | **18** | Cloud API foundation: Drizzle D1 schema, GitHub OAuth (`read:user`) & JWT | `area:backend` `area:security` | #2 | No |
-| **19** | Cloud API encrypted delta sync endpoints (`GET /api/sync`, `POST /api/sync/push`) | `area:backend` `area:security` | #18 | No |
+| **19** | Cloud API encrypted delta sync endpoints (`GET /api/sync`, `POST /api/sync/push`) | `area:backend` `area:security` | #18 | Yes |
 | **20** | Extension E2EE sync engine & opt-in Sync/Passphrase UI | `area:extension` `area:ui` `area:security` | #8, #12, #17, #19 | No |
 | **21** | Cloud API managed free-tier LLM & search proxy with hard quotas | `area:backend` `area:ai` `area:security` | #6, #13, #18 | No |
 | **22** | Extension managed proxy adapters, default routing & quota UX | `area:ai` `area:ui` | #12, #21 | Yes |
 
-### Phase 5 — End-to-End Verification & Launch Polish
+#### Stage 3B — E2E Verification & Launch Polish (`phase:5-polish`)
 | # | Issue Title | Areas | Blocked By | Auto-Merge? |
 |---|---|---|---|---|
 | **23** | Playwright MV3 extension smoke suite, keyboard shortcuts & docs polish | `area:qa` `area:ui` `area:devops` | #11, #12, #16, #20, #22 | No |
+
+* **`v1.0.0` Release Gate & Fix Buffer:** Run `pnpm run verify` + `pnpm run test:smoke`, verify live multi-machine E2EE sync + quota limits + self-hosting flow. File any release blockers as new issues in milestone `v1.0.0`, resolve on `develop`, then cut `v1.0.0` on `main` and attach the packaged extension `.zip` to the GitHub Release.
+
+---
+
+## 8. Branching & Release Rules
+
+- **`develop`** — Active integration branch. All feature, bugfix, and post-test milestone fix PRs target `develop` and merge via **regular merge commits (`--merge`)** so full commit history is preserved while keeping single-command PR rollback (`git revert -m 1 <merge-sha>`).
+- **`main`** — Release-only branch. Updated strictly from `develop` via a **regular merge commit** (never squashed) after the active milestone's Release Gate and Fix Buffer pass, then tagged (`v0.1.0`, `v0.2.0`, `v1.0.0`) and published as a GitHub Release.
+- **Adding fix issues during a release gate:** Any new issue created during milestone testing (e.g., `#24`, `#25`) is assigned directly to the active GitHub Milestone (`v0.1.0`, `v0.2.0`, or `v1.0.0`). Because the autopilot runner filters strictly by `milestone` + `agent:ready`, it automatically picks up and resolves those fix issues on `develop` without leaking into the next release's issues.

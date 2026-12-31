@@ -42,10 +42,26 @@ gh label create "phase:5-polish"     --color "c5def5" --description "Phase 5: Pl
 
 # Autopilot workflow labels
 gh label create "agent:ready"       --color "008672" --description "Bounded, ready for autonomous agent pickup" --force
-gh label create "agent:auto-merge"  --color "7057ff" --description "Auto-squash-merge once verify + cidney-bot approve" --force
+gh label create "agent:auto-merge"  --color "7057ff" --description "Auto-merge into develop once verify + cidney-bot approve" --force
 gh label create "agent:in-progress" --color "fbca04" --description "Claimed by autonomous runner" --force
 gh label create "needs-human"       --color "d93f0b" --description "Needs human review or decision" --force
 ```
+
+### GitHub Milestones Setup (Release Gates)
+
+Create the 3 release milestones before creating issues `#1`–`#23` (create issues in **exact numerical order 1 → 23** on a fresh repo so every `Blocked by: #N` reference matches 1-to-1):
+
+```bash
+gh api repos/:owner/:repo/milestones -f title="v0.1.0" -f description="Release 1: Usable Local-First MVP (Issues #1-#13 + post-test fix issues)"
+gh api repos/:owner/:repo/milestones -f title="v0.2.0" -f description="Release 2: Grounded Chat & Local Library (Issues #14-#16 + post-test fix issues)"
+gh api repos/:owner/:repo/milestones -f title="v1.0.0" -f description="Release 3: Cloud E2EE Sync, Free-Tier Proxy & Launch Polish (Issues #17-#23 + post-test fix issues)"
+```
+
+| GitHub Milestone | Assigned Issues | Notes |
+|---|---|---|
+| **`v0.1.0`** | `#1`–`#13` | Includes `#13` (web search adapters) because `#12` Guided Settings depends on `#13`. Any bugs found during `v0.1.0` Chrome testing are added as new issues in `v0.1.0` before cutting the release to `main`. |
+| **`v0.2.0`** | `#14`–`#16` | Add any chat/library bugs found during `v0.2.0` testing as new issues in `v0.2.0` before cutting to `main`. |
+| **`v1.0.0`** | `#17`–`#23` | Add any sync/quota/E2E bugs found during `v1.0.0` testing as new issues in `v1.0.0` before cutting to `main`. |
 
 ---
 
@@ -76,7 +92,7 @@ Set up the workspace layout defined in `docs/dev/IMPLEMENTATION_PLAN.md` and `AG
 - **Deterministic Offline Fixture (`fixtures/sample-repo/`):**
   - Realistic mini repository fixture containing `README.md`, `CONTRIBUTING.md`, `package.json`, `Dockerfile`, `src/index.ts`, `src/routes/users.ts`, `src/services/auth.ts`, `src/db/schema.ts`, plus a GitHub-API-shaped `tree.json` (including noise entries like `node_modules/pkg/index.js`, `package-lock.json`, `dist/bundle.min.js`, `assets/logo.png` to test filtering later).
 - **CI & Agent Harness Files:**
-  - `.github/workflows/ci.yml` running `pnpm install --frozen-lockfile` and `pnpm run verify` on PRs and pushes to `main`.
+  - `.github/workflows/ci.yml` running `pnpm install --frozen-lockfile` and `pnpm run verify` on PRs and pushes to `develop` and `main`.
   - Verify existing `.agents/environment.json` and `.agents/skills/verify/SKILL.md` align with the exact workspace scripts created in this PR (tighten `.agents/environment.json` to `pnpm install --frozen-lockfile` once `pnpm-lock.yaml` is committed).
 
 #### Acceptance criteria
@@ -311,7 +327,7 @@ Related: None
 ---
 
 ### Issue #7: `[AI]: Build 2-pass repo analysis orchestrator, path verifier & Mermaid validator`
-**Labels:** `area:ai`, `area:shared`, `type:feature`, `priority:high`, `phase:2-core`, `agent:ready` *(No `agent:auto-merge` — core AI engine)*
+**Labels:** `area:ai`, `area:shared`, `type:feature`, `priority:high`, `phase:2-core`, `agent:ready`, `agent:auto-merge`
 
 #### Goal & why it matters
 Deliver the core value of `repo-explorer`: a fast, deterministic, anti-gimmick repository breakdown engine that produces verified file citations and valid Mermaid architecture diagrams rather than shallow README summaries or hallucinated links.
@@ -399,7 +415,7 @@ Related: None
 ---
 
 ### Issue #9: `[UI]: Build side panel shell, repo header, rate-limit status & analysis runner state`
-**Labels:** `area:ui`, `area:extension`, `type:feature`, `priority:high`, `phase:2-core`, `agent:ready` *(No `agent:auto-merge` — core UI shell)*
+**Labels:** `area:ui`, `area:extension`, `type:feature`, `priority:high`, `phase:2-core`, `agent:ready`, `agent:auto-merge`
 
 #### Goal & why it matters
 Create the core Side Panel shell that reacts automatically to the user's active GitHub tab, clearly surfaces auth/rate-limit state (zero silent surprises), runs/cancels the 2-pass repo analysis with live progress steps, and caches results in Dexie.
@@ -441,7 +457,7 @@ Related: None
 ---
 
 ### Issue #10: `[UI]: Build 4 analysis views, verified clickable file links & interactive Mermaid viewer`
-**Labels:** `area:ui`, `type:feature`, `priority:high`, `phase:2-core`, `agent:ready` *(No `agent:auto-merge` — core UI experience)*
+**Labels:** `area:ui`, `type:feature`, `priority:high`, `phase:2-core`, `agent:ready`, `agent:auto-merge`
 
 #### Goal & why it matters
 Deliver the flagship study views of `repo-explorer`: clean, scannable breakdowns across all 4 tabs, interactive Mermaid architecture diagrams that never break into ugly error boxes, and verified clickable file links that jump your active GitHub tab directly to the code.
@@ -516,7 +532,7 @@ Related: None
 ---
 
 ### Issue #12: `[UI]: Build Guided Settings, live "Test Connection" & Guest vs. Sign-In onboarding`
-**Labels:** `area:ui`, `area:extension`, `type:feature`, `priority:high`, `phase:2-core`, `agent:ready` *(No `agent:auto-merge` — high-visibility UX & credential handling)*
+**Labels:** `area:ui`, `area:extension`, `type:feature`, `priority:high`, `phase:2-core`, `agent:ready`, `agent:auto-merge`
 
 #### Goal & why it matters
 Usability is a core differentiator: developers shouldn't have to guess how to create a read-only Fine-Grained GitHub PAT or a free Google AI Studio key, nor wonder why signing in matters. Guided step-by-step micro-guides, direct deep-links, live connection checks, and a clear Guest vs. Sign-In summary make setup effortless.
@@ -591,7 +607,7 @@ Related: None
 ---
 
 ### Issue #14: `[AI]: Build grounded multi-step chat agent engine (bounded tools + tab context)`
-**Labels:** `area:ai`, `area:shared`, `type:feature`, `priority:high`, `phase:3-chat`, `agent:ready` *(No `agent:auto-merge` — core AI agent loop)*
+**Labels:** `area:ai`, `area:shared`, `type:feature`, `priority:high`, `phase:3-chat`, `agent:ready`, `agent:auto-merge`
 
 #### Goal & why it matters
 Make the side-panel chat feel genuinely natural, smart, and trustworthy—like ChatGPT/Claude with live repository superpowers—by combining a balanced system prompt, automatic active-tab awareness, bounded multi-step tool calling, and honest (never silent) handling when full-text code search requires authentication.
@@ -640,7 +656,7 @@ Related: None
 ---
 
 ### Issue #15: `[UI]: Build natural AI chat view (streaming, tool steps, inline callouts)`
-**Labels:** `area:ui`, `type:feature`, `priority:high`, `phase:3-chat`, `agent:ready` *(No `agent:auto-merge` — core chat UX)*
+**Labels:** `area:ui`, `type:feature`, `priority:high`, `phase:3-chat`, `agent:ready`, `agent:auto-merge`
 
 #### Goal & why it matters
 Give developers a fluid, first-class side-panel chat interface that streams tokens immediately, shows live tool activity (`Reading src/services/auth.ts…`), understands the file currently open on GitHub, and surfaces clear inline actions whenever a fixable limit (like unauthenticated code search) occurs.
@@ -797,7 +813,7 @@ Related: None
 ---
 
 ### Issue #19: `[Backend]: Implement encrypted delta sync API endpoints (GET /api/sync, POST /api/sync/push)`
-**Labels:** `area:backend`, `area:security`, `type:feature`, `priority:high`, `phase:4-cloud`, `agent:ready` *(No `agent:auto-merge` — sync correctness)*
+**Labels:** `area:backend`, `area:security`, `type:feature`, `priority:high`, `phase:4-cloud`, `agent:ready`, `agent:auto-merge`
 
 #### Goal & why it matters
 Provide fast, user-isolated encrypted delta sync endpoints so multiple machines (home + work laptops) stay seamlessly synchronized while the server stores strictly opaque E2EE ciphertext blobs.
